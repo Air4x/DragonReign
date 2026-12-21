@@ -7,10 +7,12 @@
  (gnu home services sound)
  (gnu home services shells)
  (gnu services)
+ (gnu services dict)
  (gnu packages)
  (games packages minecraft)
  (gnu packages admin)
  (gnu packages aspell)
+ (gnu packages dictionaries)
  (gnu packages base)	     
  (gnu packages emacs)
  (gnu packages emacs-xyz)
@@ -37,10 +39,13 @@
  (gnu packages version-control)
  (gnu packages window-management)
  (gnu packages wm)
+ (gnu packages wordnet)
  (gnu packages xdisorg)
  (gnu packages xorg)
  (gnu home services guix)
  (gnu home services syncthing)
+ (gnu home services dict)
+ (gnu home services secrets)
  (nongnu packages emacs)
  (nongnu packages messaging)
  (guix channels)
@@ -95,7 +100,7 @@
 
 (define multimedia-editing
   '("kdenlive"
-    ;;    "krita"
+    "krita"
     "gimp"))
 
 (define sway-core
@@ -174,14 +179,17 @@
     "emacs-guix"
     "emacs-envrc"))
 
-
 (define emacs-extra
   '("emacs-elpher"
     "emacs-gptel"))
 
+(define emacs-writing
+  '("dico"))
+
 (define dictionaries
   '("aspell-dict-en"
-    "aspell-dict-it"))
+    "aspell-dict-it"
+    "freedict-dictionaries"))
 
 (define zig
   '("zig"
@@ -415,137 +423,156 @@
  ;; ;; ;; Stardust (Tower PC)
  ((string= (gethostname) "stardust")
   (home-environment
-    (packages (map specification->package (append fonts
-						  clis
-						  IM
-						  sway-core
-						  desktop-common
-						  desktop-extra
-						  desktop-tower
-						  music
-						  emacs-core
-						  emacs-extra
-						  dictionaries
-						  zig
-						  raku
-						  raku-dev
-						  latex
-						  latex-dev
-						  perl
-						  lisp-dev
-						  cl
-						  guile
-						  emulators
-						  flatpak-core
-						  misc
-						  multimedia-editing
-						  games)))
-    (services
-     (list
-      (service home-bash-service-type
-	       (home-bash-configuration
-		 (guix-defaults? #t)
-		 (environment-variables '(("QT_QPA_PLATFORM" . "wayland")
-					  ("PATH" . "$PATH:/home/mario/.local/bin/")
-					  ("XDG_CURRENT_DESKTOP" . "sway")
-					  ("GDK_BACKEND" . "wayland")
-					  ("MOZ_ENABLE_WAYLAND" . "1")
-					  ("ELECTRON_OZONE_PLATFORM_HINT" . "wayland")))
-		 (bashrc (list (local-file "bash/conf")))
-		 (aliases '(("ls" . "eza")
-			    ("la" . "eza -a")
-			    ("ll" . "eza -al")
-			    ("emc" . "emacsclient -nw")
-			    ("wifi" . "nmcli d w")
-			    ("connect" . "nmcli d w c")))
-		 (bash-profile (list (local-file "bash/profile.conf")))))
-      (service home-files-service-type
-	       `((".config/sway/config" ,(local-file "sway/stardust.config"))
-		 (".config/emacs/Air4x.org" ,(local-file "emacs/Air4x.org"))
-		 (".config/mpd/mpd.conf" ,(local-file "mpd/mpd.conf"))
-		 (".config/dunst/dunstrc" ,(local-file "dunst/dunstrc"))
-		 (".config/foot/foot.ini" ,(local-file "foot/stardust.config"))
-		 ("Immagini/wallpaper.jpg" ,(local-file "yusei_stardust.jpg"))
-		 ("Modelli/blog_article.org" ,(local-file "templates/blog_article.org"))
-		 ;; recursive is set to true to mantain file permission
-		 (".local/bin/orgzly-ignore" ,(local-file "scripts/orgzly-ignore" #:recursive? #t))
-		 (".local/bin/note-capture-image" ,(local-file "scripts/note-capture-image" #:recursive? #t))
-		 (".local/bin/wifi_menu" ,(local-file "scripts/wifi_menu" #:recursive? #t))
-		 (".local/bin/yt-url" ,(local-file "scripts/yt-url" #:recursive? #t))
-		 (".local/bin/screen-menu.sh" ,(local-file "scripts/screen-menu.sh" #:recursive? #t))
-		 (".config/eww/cpu-average.pl" ,(local-file "eww/cpu-average.pl"#:recursive? #t))
-		 (".config/eww/inet.sh" ,(local-file "eww/inet.sh" #:recursive? #t))
-		 (".config/eww/meteo.pl" ,(local-file "eww/meteo.pl" #:recursive? #t))
-		 (".config/eww/mpd-duration.pl" ,(local-file "eww/mpd-duration.pl" #:recursive? #t))
-		 (".config/eww/mpd-get-image.pl" ,(local-file "eww/mpd-get-image.pl" #:recursive? #t))
-		 (".config/eww/workspace.pl" ,(local-file "eww/workspace.pl" #:recursive? #t))
-		 (".config/eww/nalug-status.sh" ,(local-file "eww/nalug-status.sh" #:recursive? #t))
-		 (".config/eww/eww.yuck" ,(local-file "eww/eww.yuck"))
-		 (".config/eww/eww.scss" ,(local-file "eww/eww.scss"))))
-      (simple-service 'variant-packages-service
-		      home-channels-service-type
-		      (list
-		       (channel
-			 (name 'nonguix)
-			 (url "https://gitlab.com/nonguix/nonguix")
-			 ;; Enable signature verification:
-			 (introduction
-			  (make-channel-introduction
-			   "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
-			   (openpgp-fingerprint
-			    "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5"))))
-		       (channel
-			 (name 'clocktower)
-			 (url "https://codeberg.org/TohsakaTypeclass/clocktower")
-			 (branch "master")
-			 (introduction
-			  (make-channel-introduction
-			   "9fb086fa9ee955c7daf755a5b114eedc030de99d"
-			   (openpgp-fingerprint
-			    "4B1E F810 76ED 1A25 D15C CB18 4572 A777 FF18 DBCC"))))  
-		       (channel
-			 (name 'boot-sector-launch)
-			 (url "https://github.com/Air4x/boot-sector-launch.git")
-			 (branch "master")
-			 (introduction
-			  (make-channel-introduction
-  			   "fb5c7f05324ec8228ea4e3ed3f0af7eda38a535d"
-			   (openpgp-fingerprint
-			    "F2FEFE669117674C003D55609BDFFC914D670025"))))
-		       (channel
-			 (name 'panther)
-			 (url "https://codeberg.org/gofranz/panther")
-			 (branch "master")
-			 (introduction
-			  (make-channel-introduction
-			   "54b4056ac571611892c743b65f4c47dc298c49da"
-			   (openpgp-fingerprint
-			    "A36A D41E ECC7 A871 1003  5D24 524F EB1A 9D33 C9CB"))))
-		       (channel
-			 (name 'guix-gaming-games)
-			 (url "https://gitlab.com/guix-gaming-channels/games.git")
-			 ;; Enable signature verification:
-			 (introduction
-			  (make-channel-introduction
-			   "c23d64f1b8cc086659f8781b27ab6c7314c5cca5"
-			   (openpgp-fingerprint
-			    "50F3 3E2E 5B0C 3D90 0424  ABE8 9BDC F497 A4BB CC7F"))))))
-      (service home-dbus-service-type)
-      (service home-syncthing-service-type)
-      (service home-mpd-service-type)
-      (service home-emacs-service-type)
-      (service home-pipewire-service-type)
-      (service home-wayland-service-type 360)
-      (service home-eww-service-type)
-      (service home-kdeconnect-service-type)
-      (service home-dunst-service-type)
-      (service home-eww-open-windows-service-type)))
-    (transformation (options->transformation
-		     '((tune . "x86-64-v4")) #:warn? #f))
-    ))
+   (packages (map specification->package (append fonts
+						 clis
+						 IM
+						 sway-core
+						 desktop-common
+						 desktop-extra
+						 desktop-tower
+						 music
+						 emacs-core
+						 emacs-writing
+						 emacs-extra
+						 dictionaries
+						 zig
+						 raku
+						 raku-dev
+						 latex
+						 latex-dev
+						 perl
+						 lisp-dev
+						 cl
+						 guile
+						 emulators
+						 flatpak-core
+						 misc
+						 multimedia-editing
+						 games)))
+   (services
+    (list
+     (service home-bash-service-type
+	      (home-bash-configuration
+	       (guix-defaults? #t)
+	       (environment-variables '(("QT_QPA_PLATFORM" . "wayland")
+					("PATH" . "$PATH:/home/mario/.local/bin/")
+					("XDG_CURRENT_DESKTOP" . "sway")
+					("GDK_BACKEND" . "wayland")
+					("MOZ_ENABLE_WAYLAND" . "1")
+					("ELECTRON_OZONE_PLATFORM_HINT" . "wayland")))
+	       (bashrc (list (local-file "bash/conf")))
+	       (aliases '(("ls" . "eza")
+			  ("la" . "eza -a")
+			  ("ll" . "eza -al")
+			  ("emc" . "emacsclient -nw")
+			  ("wifi" . "nmcli d w")
+			  ("connect" . "nmcli d w c")))
+	       (bash-profile (list (local-file "bash/profile.conf")))))
+     (service home-files-service-type
+	      `((".config/sway/config" ,(local-file "sway/stardust.config"))
+		(".config/emacs/Air4x.org" ,(local-file "emacs/Air4x.org"))
+		(".config/mpd/mpd.conf" ,(local-file "mpd/mpd.conf"))
+		(".config/dunst/dunstrc" ,(local-file "dunst/dunstrc"))
+		(".config/foot/foot.ini" ,(local-file "foot/stardust.config"))
+		("Immagini/wallpaper.jpg" ,(local-file "yusei_stardust.jpg"))
+		("Modelli/blog_article.org" ,(local-file "templates/blog_article.org"))
+		;; recursive is set to true to mantain file permission
+		(".local/bin/orgzly-ignore" ,(local-file "scripts/orgzly-ignore" #:recursive? #t))
+		(".local/bin/note-capture-image" ,(local-file "scripts/note-capture-image" #:recursive? #t))
+		(".local/bin/wifi_menu" ,(local-file "scripts/wifi_menu" #:recursive? #t))
+		(".local/bin/yt-url" ,(local-file "scripts/yt-url" #:recursive? #t))
+		(".local/bin/screen-menu.sh" ,(local-file "scripts/screen-menu.sh" #:recursive? #t))
+		(".config/eww/cpu-average.pl" ,(local-file "eww/cpu-average.pl"#:recursive? #t))
+		(".config/eww/inet.sh" ,(local-file "eww/inet.sh" #:recursive? #t))
+		(".config/eww/meteo.pl" ,(local-file "eww/meteo.pl" #:recursive? #t))
+		(".config/eww/mpd-duration.pl" ,(local-file "eww/mpd-duration.pl" #:recursive? #t))
+		(".config/eww/mpd-get-image.pl" ,(local-file "eww/mpd-get-image.pl" #:recursive? #t))
+		(".config/eww/workspace.pl" ,(local-file "eww/workspace.pl" #:recursive? #t))
+		(".config/eww/nalug-status.sh" ,(local-file "eww/nalug-status.sh" #:recursive? #t))
+		(".config/eww/eww.yuck" ,(local-file "eww/eww.yuck"))
+		(".config/eww/eww.scss" ,(local-file "eww/eww.scss"))))
+     (simple-service 'variant-packages-service
+		     home-channels-service-type
+		     (list
+		      (channel
+		       (name 'nonguix)
+		       (url "https://gitlab.com/nonguix/nonguix")
+		       ;; Enable signature verification:
+		       (introduction
+			(make-channel-introduction
+			 "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
+			 (openpgp-fingerprint
+			  "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5"))))
+		      (channel
+		       (name 'clocktower)
+		       (url "https://codeberg.org/TohsakaTypeclass/clocktower")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+			 "9fb086fa9ee955c7daf755a5b114eedc030de99d"
+			 (openpgp-fingerprint
+			  "4B1E F810 76ED 1A25 D15C CB18 4572 A777 FF18 DBCC"))))  
+		      (channel
+		       (name 'boot-sector-launch)
+		       (url "https://github.com/Air4x/boot-sector-launch.git")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+  			 "fb5c7f05324ec8228ea4e3ed3f0af7eda38a535d"
+			 (openpgp-fingerprint
+			  "F2FEFE669117674C003D55609BDFFC914D670025"))))
+		      (channel
+		       (name 'panther)
+		       (url "https://codeberg.org/gofranz/panther")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+			 "54b4056ac571611892c743b65f4c47dc298c49da"
+			 (openpgp-fingerprint
+			  "A36A D41E ECC7 A871 1003  5D24 524F EB1A 9D33 C9CB"))))
+		      (channel
+		       (name 'guix-gaming-games)
+		       (url "https://gitlab.com/guix-gaming-channels/games.git")
+		       ;; Enable signature verification:
+		       (introduction
+			(make-channel-introduction
+			 "c23d64f1b8cc086659f8781b27ab6c7314c5cca5"
+			 (openpgp-fingerprint
+			  "50F3 3E2E 5B0C 3D90 0424  ABE8 9BDC F497 A4BB CC7F"))))))
+     (service home-dbus-service-type)
+     (service home-syncthing-service-type)
+     (service home-mpd-service-type)
+     (service home-emacs-service-type)
+     (service home-dicod-service-type
+	      (for-home
+	       (dicod-configuration
+		(handlers (list
+                           (dicod-handler
+                            (name "wordnet")
+                            (module "wordnet")
+                            (options
+                             (list #~(string-append "wnhome=" #$wordnet))))))
+		(databases (cons*
+                            (dicod-database
+                             (name "wordnet")
+                             (complex? #t)
+                             (handler "wordnet"))
+                            %dicod-database:gcide
+			    %dicod-databases:freedict)))))
+     (service home-pipewire-service-type)
+     (service home-wayland-service-type 360)
+     (service home-eww-service-type)
+     (service home-himitsu-service-type)
+     (service home-himitsu-secret-service-type)
+     (service home-kdeconnect-service-type)
+     (service home-dunst-service-type)
+     (service home-eww-open-windows-service-type)))
+   (transformation (options->transformation
+		    '((tune . "x86-64-v4")) #:warn? #f))
+   ))
  ;; ;; ;; Trishula (laptop Tuxedo)
  ((string= (gethostname) "trishula")
-  (home-environment
+   (home-environment
     (packages (map specification->package
 		   (append
 		    IM
@@ -554,6 +581,7 @@
 		    desktop-extra
 		    desktop-portable
 		    emacs-core
+		    emacs-writing
 		    latex
 		    fonts
 		    games
@@ -567,20 +595,20 @@
      (list
       (service home-bash-service-type
 	       (home-bash-configuration
-		 (guix-defaults? #t)
-		 (environment-variables '(("QT_QPA_PLATFORM" . "wayland")
-					  ("PATH" . "$PATH:/home/mario/.local/bin/")
-					  ("PATH" . "/home/mario/.guix-profile/bin/:$PATH")
-					  ("XDG_CURRENT_DESKTOP" . "sway")))
-		 (bashrc (list (local-file "bash/conf")))
-		 (aliases '(("ls" . "eza")
-			    ("la" . "eza -a")
-			    ("ll" . "eza -al")
-			    ("emc" . "emacsclient -nw")
-			    ("wifi" . "nmcli d w")
-			    ("connect" . "nmcli d w c")
-			    ("spegni" . "shutdown now")))
-		 (bash-profile (list (local-file "bash/profile.conf")))))
+		(guix-defaults? #t)
+		(environment-variables '(("QT_QPA_PLATFORM" . "wayland")
+					 ("PATH" . "$PATH:/home/mario/.local/bin/")
+					 ("PATH" . "/home/mario/.guix-profile/bin/:$PATH")
+					 ("XDG_CURRENT_DESKTOP" . "sway")))
+		(bashrc (list (local-file "bash/conf")))
+		(aliases '(("ls" . "eza")
+			   ("la" . "eza -a")
+			   ("ll" . "eza -al")
+			   ("emc" . "emacsclient -nw")
+			   ("wifi" . "nmcli d w")
+			   ("connect" . "nmcli d w c")
+			   ("spegni" . "shutdown now")))
+		(bash-profile (list (local-file "bash/profile.conf")))))
       (service home-files-service-type
 	       `((".config/sway/config" ,(local-file "sway/trishula.config"))
 		 (".config/emacs/Air4x.org" ,(local-file "emacs/trishula.org"))
@@ -649,4 +677,119 @@
       (service home-wayland-service-type 360)
       (service home-emacs-service-type)
       (service home-kdeconnect-service-type)
-      (service home-dunst-service-type))))))
+      (service home-dunst-service-type)))))
+ ((string= (gethostname) "erebus")
+  (home-environment
+   (packages (map specification->package (append fonts
+						 clis
+						 sway-core
+						 desktop-common
+						 music
+						 emacs-core
+						 emacs-writing
+						 emacs-extra
+						 dictionaries
+						 raku
+						 latex
+						 latex-dev
+						 perl
+						 guile
+						 misc)))
+   (services
+    (list
+     (service home-bash-service-type
+	      (home-bash-configuration
+	       (guix-defaults? #t)
+	       (environment-variables '(("QT_QPA_PLATFORM" . "wayland")
+					("PATH" . "$PATH:/home/mario/.local/bin/")
+					("XDG_CURRENT_DESKTOP" . "sway")
+					("GDK_BACKEND" . "wayland")))
+	       (bashrc (list (local-file "bash/conf")))
+	       (aliases '(("ls" . "eza")
+			  ("la" . "eza -a")
+			  ("ll" . "eza -al")
+			  ("emc" . "emacsclient -nw")
+			  ("wifi" . "nmcli d w")
+			  ("connect" . "nmcli d w c")))
+	       (bash-profile (list (local-file "bash/profile.conf")))))
+     (service home-files-service-type
+	      `((".config/sway/config" ,(local-file "sway/pbp.config"))
+		(".config/emacs/pbp.org" ,(local-file "emacs/pbp.org"))
+		(".config/mpd/mpd.conf" ,(local-file "mpd/mpd.conf"))
+		(".config/dunst/dunstrc" ,(local-file "dunst/dunstrc"))
+		(".config/foot/foot.ini" ,(local-file "foot/stardust.config"))
+		("Immagini/wallpaper.jpg" ,(local-file "erebur.jpg"))
+		("Modelli/blog_article.org" ,(local-file "templates/blog_article.org"))
+		;; recursive is set to true to mantain file permission
+		(".local/bin/orgzly-ignore" ,(local-file "scripts/orgzly-ignore" #:recursive? #t))
+		(".local/bin/note-capture-image" ,(local-file "scripts/note-capture-image" #:recursive? #t))
+		(".local/bin/wifi_menu" ,(local-file "scripts/wifi_menu" #:recursive? #t))
+		(".local/bin/yt-url" ,(local-file "scripts/yt-url" #:recursive? #t))
+		(".local/bin/screen-menu.sh" ,(local-file "scripts/screen-menu.sh" #:recursive? #t))))
+     (simple-service 'variant-packages-service
+		     home-channels-service-type
+		     (list
+		      (channel
+		       (name 'nonguix)
+		       (url "https://gitlab.com/nonguix/nonguix")
+		       ;; Enable signature verification:
+		       (introduction
+			(make-channel-introduction
+			 "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
+			 (openpgp-fingerprint
+			  "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5"))))
+		      (channel
+		       (name 'clocktower)
+		       (url "https://codeberg.org/TohsakaTypeclass/clocktower")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+			 "9fb086fa9ee955c7daf755a5b114eedc030de99d"
+			 (openpgp-fingerprint
+			  "4B1E F810 76ED 1A25 D15C CB18 4572 A777 FF18 DBCC"))))  
+		      (channel
+		       (name 'boot-sector-launch)
+		       (url "https://github.com/Air4x/boot-sector-launch.git")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+  			 "fb5c7f05324ec8228ea4e3ed3f0af7eda38a535d"
+			 (openpgp-fingerprint
+			  "F2FEFE669117674C003D55609BDFFC914D670025"))))
+		      (channel
+		       (name 'panther)
+		       (url "https://codeberg.org/gofranz/panther")
+		       (branch "master")
+		       (introduction
+			(make-channel-introduction
+			 "54b4056ac571611892c743b65f4c47dc298c49da"
+			 (openpgp-fingerprint
+			  "A36A D41E ECC7 A871 1003  5D24 524F EB1A 9D33 C9CB"))))
+		      (channel
+		       (name 'guix-gaming-games)
+		       (url "https://gitlab.com/guix-gaming-channels/games.git")
+		       ;; Enable signature verification:
+		       (introduction
+			(make-channel-introduction
+			 "c23d64f1b8cc086659f8781b27ab6c7314c5cca5"
+			 (openpgp-fingerprint
+			  "50F3 3E2E 5B0C 3D90 0424  ABE8 9BDC F497 A4BB CC7F"))))))
+     (service home-syncthing-service-type)
+     (service home-mpd-service-type)
+     (service home-emacs-service-type)
+     (service home-dicod-service-type
+	      (for-home
+	       (dicod-configuration
+		(handlers (list
+                           (dicod-handler
+                            (name "wordnet")
+                            (module "wordnet")
+                            (options
+                             (list #~(string-append "wnhome=" #$wordnet))))))
+		(databases (cons*
+                            (dicod-database
+                             (name "wordnet")
+                             (complex? #t)
+                             (handler "wordnet"))
+                            %dicod-database:gcide
+			    %dicod-databases:freedict)))))))
