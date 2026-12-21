@@ -760,6 +760,10 @@ di direnv e guix shell. Per rendere Emacs cosciente di questi ambienti utilizzo
     (add-hook 'LaTeX-mode-hook 'turn-on-reflex)
     (add-hook 'LaTeX-mode-hook 'font-lock-mode))
 #+end_src
+** Dizionari
+#+begin_src emacs-lisp
+  (setq dictionary-server "localhost") 
+#+end_src
 
 * Gemini
 Browser per i protocolli gopher e gemini
