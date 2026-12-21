@@ -792,4 +792,4 @@
                              (complex? #t)
                              (handler "wordnet"))
                             %dicod-database:gcide
-			    %dicod-databases:freedict)))))))
+			    %dicod-databases:freedict))))))))))
