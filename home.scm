@@ -89,8 +89,7 @@
     "unzip"
     "7zip"
     "gzip"
-    "recutils"
-    "github-cli"))
+    "recutils"))
 
 (define IM
   '("icedove-wayland"
@@ -133,7 +132,8 @@
 
 
 (define desktop-tower
-  '("eww"))
+  '("eww"
+    "github-cli"))
 
 (define desktop-portable
   '("swayidle"
