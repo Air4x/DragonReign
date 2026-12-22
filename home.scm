@@ -140,6 +140,9 @@
     "waybar"
     "swaylock"))
 
+(define desktop-pbp
+  '("i3status-rust"))
+
 (define music
   '("mpd"
     "mpd-mpc"
@@ -684,6 +687,7 @@
 						 clis
 						 sway-core
 						 desktop-common
+						 desktop-pbp
 						 music
 						 emacs-core
 						 emacs-writing
@@ -718,6 +722,7 @@
 		(".config/mpd/mpd.conf" ,(local-file "mpd/mpd.conf"))
 		(".config/dunst/dunstrc" ,(local-file "dunst/dunstrc"))
 		(".config/foot/foot.ini" ,(local-file "foot/stardust.config"))
+		(".config/i3status-rust/config.toml" ,(local-file "i3status/pbp.toml"))
 		("Immagini/wallpaper.jpg" ,(local-file "erebur.jpg"))
 		("Modelli/blog_article.org" ,(local-file "templates/blog_article.org"))
 		;; recursive is set to true to mantain file permission

@@ -1,0 +1,27 @@
+theme = "plain"
+icons = "none" # or "awesome6" / "material-nf" if you have a Nerd Font installed
+
+
+[[block]]
+block = "net"
+format = " $ip {$ssid|Wired} "
+
+[[block]]
+block="disk_space"
+alert_unit="GB"
+format=" /: $available/$total" 
+
+[[block]]
+block = "sound"
+format = "{$volume | Muted } "
+
+[[block]]
+block = "battery"
+device = "cw2015-battery" # check /sys/class/power_supply/ to confirm
+format = "$percentage $time_remaining "
+
+
+[[block]]
+block = "time"
+interval = 30
+format = " $timestamp.datetime(f:'%a %d %b %H:%M') "
